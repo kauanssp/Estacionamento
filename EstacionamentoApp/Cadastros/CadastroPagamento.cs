@@ -2,7 +2,8 @@ using EstacionamentoApp.Models;
 using EstacionamentoApp.Base;
 using EstacionamentoDomain;
 using EstacionamentoService.Base;
-using EstacionamentoService.Servicos;
+using EstacionamentoRepository.Context;
+using Microsoft.EntityFrameworkCore;
 using EstacionamentoService.Validators;
 
 namespace EstacionamentoApp.Cadastros
@@ -10,12 +11,12 @@ namespace EstacionamentoApp.Cadastros
     public partial class CadastroPagamento : CadastroBase
     {
         private readonly IBaseService<Estadia> _estadiaService;
-        private readonly EstadiaService _estadia;
+        private readonly MyDBContext _contexto;
 
-        public CadastroPagamento(IBaseService<Estadia> estadiaService, EstadiaService estadia)
+        public CadastroPagamento(IBaseService<Estadia> estadiaService, MyDBContext contexto)
         {
             _estadiaService = estadiaService;
-            _estadia = estadia;
+            _contexto = contexto;
             InitializeComponent();
             CarregaEstadias();
         }
@@ -24,7 +25,7 @@ namespace EstacionamentoApp.Cadastros
         {
             cboEstadia.DisplayMember = nameof(Estadia.Id);
             cboEstadia.ValueMember = nameof(Estadia.Id);
-            cboEstadia.DataSource = _estadia.EmAberto();
+            cboEstadia.DataSource = EmAberto();
             cboEstadia.SelectedIndex = -1;
         }
 
@@ -82,7 +83,7 @@ namespace EstacionamentoApp.Cadastros
         {
             try
             {
-                _estadia.ExcluirPagamento(id);
+                ExcluirPagamento(id);
                 CarregaEstadias();
             }
             catch (Exception ex)
@@ -102,7 +103,7 @@ namespace EstacionamentoApp.Cadastros
             try
             {
                 var saida = DateTime.Now;
-                var estadia = _estadia.Pagar(selecionada.Id, saida, cboFormaPagamento.SelectedItem as string);
+                var estadia = Pagar(selecionada.Id, saida, cboFormaPagamento.SelectedItem as string);
                 MostraCobranca(estadia, saida);
                 CarregaEstadias();
                 tabControlCadastro.SelectedIndex = 1;
@@ -130,6 +131,78 @@ namespace EstacionamentoApp.Cadastros
         private void Avisar(string mensagem)
         {
             MessageBox.Show(this, mensagem, "Pagamento", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private List<Estadia> EmAberto()
+        {
+            return _contexto.Estadia.AsNoTracking()
+                .Where(estadia => estadia.DataHoraSaida == null && !estadia.Pagamentos.Any())
+                .Include(estadia => estadia.Veiculo).ThenInclude(veiculo => veiculo.TipoVeiculo)
+                .OrderBy(estadia => estadia.DataHoraEntrada).ToList();
+        }
+
+        private Estadia Pagar(int id, DateTime saida, string? forma)
+        {
+            try
+            {
+                var estadia = _contexto.Estadia
+                    .Include(x => x.Veiculo).ThenInclude(x => x.TipoVeiculo)
+                    .Include(x => x.Funcionario).Include(x => x.Pagamentos)
+                    .SingleOrDefault(x => x.Id == id);
+
+                if (estadia is null || estadia.DataHoraSaida.HasValue || estadia.Pagamentos.Count > 0)
+                    throw new InvalidOperationException("Essa estadia não está disponível para pagamento.");
+
+                var total = EstadiaValidator.CalcularTotal(saida - estadia.DataHoraEntrada, estadia.Veiculo.TipoVeiculo);
+                if (total > 0 && forma is null)
+                    throw new InvalidOperationException("Selecione a forma de pagamento.");
+
+                estadia.DataHoraSaida = saida;
+                estadia.ValorTotal = total;
+                if (total > 0)
+                {
+                    estadia.Pagamentos.Add(new Pagamento
+                    {
+                        Estadia = estadia,
+                        FormaPagamento = forma!,
+                        Valor = total,
+                        DataPagamento = saida
+                    });
+                }
+
+                return _estadiaService.Update<Estadia, Estadia, EstadiaValidator>(estadia);
+            }
+            catch (DbUpdateConcurrencyException ex)
+            {
+                throw new InvalidOperationException("A estadia já foi alterada. Clique em Novo para atualizar a lista.", ex);
+            }
+            finally
+            {
+                _contexto.ChangeTracker.Clear();
+            }
+        }
+
+        private void ExcluirPagamento(int id)
+        {
+            try
+            {
+                var estadia = _contexto.Estadia.Include(x => x.Veiculo).Include(x => x.Funcionario)
+                    .Include(x => x.Pagamentos).SingleOrDefault(x => x.Id == id);
+                if (estadia is null || estadia.DataHoraSaida is null || estadia.Pagamentos.Count == 0)
+                    throw new InvalidOperationException("Pagamento não encontrado.");
+                if (_contexto.Estadia.Any(x => x.Veiculo.Id == estadia.Veiculo.Id && x.Id > estadia.Id))
+                    throw new InvalidOperationException("Este veículo já tem uma estadia posterior.");
+
+                _contexto.Pagamento.RemoveRange(estadia.Pagamentos);
+                estadia.Pagamentos.Clear();
+                estadia.DataHoraSaida = null;
+                estadia.ValorTotal = 0;
+                _estadiaService.Update<Estadia, Estadia, EstadiaValidator>(estadia);
+            }
+            finally
+            {
+                _contexto.ChangeTracker.Clear();
+            }
         }
     }
 }

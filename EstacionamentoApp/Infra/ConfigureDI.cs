@@ -5,7 +5,6 @@ using EstacionamentoDomain;
 using EstacionamentoRepository.Base;
 using EstacionamentoRepository.Context;
 using EstacionamentoService.Base;
-using EstacionamentoService.Servicos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -40,7 +39,6 @@ namespace EstacionamentoApp.Infra
             Services.AddScoped<IBaseService<Funcionario>, BaseService<Funcionario>>();
             Services.AddScoped<IBaseService<Veiculo>, BaseService<Veiculo>>();
             Services.AddScoped<IBaseService<Estadia>, BaseService<Estadia>>();
-            Services.AddScoped<EstadiaService>();
             #endregion
 
             #region AutoMapper Injeção de Dependência
