@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1" GroupingSetting="Alphabetical" MembersFormat="NameAndType">
+  <Class Name="EstacionamentoDomain.Base.BaseEntity">
+    <Position X="4.5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Base\BaseEntity.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EstacionamentoDomain.Cliente">
+    <Position X="0.5" Y="2.5" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAgCAAAAAgAAAAAAAAAAAAAAAAAAAAAAGAAAA=</HashCode>
+      <FileName>Cliente.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="Veiculos" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="EstacionamentoDomain.Veiculo">
+    <Position X="0.5" Y="6" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAIAAAACAAAAAAEEAAAAAAAgAAAAAAAA=</HashCode>
+      <FileName>Veiculo.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="TipoVeiculo" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="EstacionamentoDomain.TipoVeiculo">
+    <Position X="4" Y="6" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAABAAAAAAAAAAAAAAAAAEAAAAAAAIAAAAA=</HashCode>
+      <FileName>TipoVeiculo.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EstacionamentoDomain.Funcionario">
+    <Position X="7.5" Y="2.5" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAEAAgAAAAAAAAAAAAAAAAAAAAAABAAAAAAGAAAA=</HashCode>
+      <FileName>Funcionario.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EstacionamentoDomain.Estadia">
+    <Position X="3.25" Y="9.25" Width="2" />
+    <TypeIdentifier>
+      <HashCode>AAAAAABAAAQAAIAAAAAAAEAAAAAAAAAAAAEAAEAAAgA=</HashCode>
+      <FileName>Estadia.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Veiculo" />
+      <Property Name="Funcionario" />
+    </ShowAsAssociation>
+    <ShowAsCollectionAssociation>
+      <Property Name="Pagamentos" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="EstacionamentoDomain.Pagamento">
+    <Position X="8.25" Y="9.25" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAQAAAAAAAAAAAAEEAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Pagamento.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>

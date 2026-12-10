@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="EstacionamentoApp/EstacionamentoApp.csproj" />
+  <Project Path="EstacionamentoDomain/EstacionamentoDomain.csproj" />
+  <Project Path="EstacionamentoRepository/EstacionamentoRepository.csproj" />
+  <Project Path="EstacionamentoService/EstacionamentoService.csproj" />
+  <Project Path="EstacionamentoTest/EstacionamentoTest.csproj" />
+</Solution>
